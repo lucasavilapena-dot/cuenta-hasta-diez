@@ -1,0 +1,16 @@
+// El plano del edificio, como si lo hubiera dibujado un niño.
+import * as M from './map.js';
+let base = null; const S = 21, OX = 58, OY = 62, X = x => OX + (x + 21) * S, Y = z => OY + (z + 23) * S;
+function paint() {
+  const c = document.createElement('canvas'); c.width = c.height = 1000; const g = c.getContext('2d'), R = M.rng(9), j = a => (R() - .5) * a; g.fillStyle = '#c4b793'; g.fillRect(0, 0, 1000, 1000); for (let i = 0; i < 200; i++) { g.fillStyle = `rgba(80,55,25,${R() * .06})`; g.beginPath(); g.arc(R() * 1000, R() * 1000, R() * 90, 0, 7); g.fill(); }
+  g.lineCap = 'round'; const line = (a, b, d, e, w, col) => { g.strokeStyle = col; for (let k = 0; k < 2; k++) { g.lineWidth = w; g.beginPath(); g.moveTo(a + j(3), b + j(3)); g.quadraticCurveTo((a + d) / 2 + j(5), (b + e) / 2 + j(5), d + j(3), e + j(3)); g.stroke(); } };
+  for (const r of M.ROOMS) { if (r.id == 'patio') { g.fillStyle = 'rgba(70,90,60,.18)'; g.fillRect(X(r.r[0]), Y(r.r[1]), (r.r[2] - r.r[0]) * S, (r.r[3] - r.r[1]) * S); } if (r.id == 'oscuro') { g.strokeStyle = 'rgba(20,14,10,.7)'; g.lineWidth = 6; for (let i = 0; i < 24; i++) { g.beginPath(); g.moveTo(X(-7.8) + j(6), Y(9.2 + i * .15) + j(6)); g.lineTo(X(-4.2) + j(6), Y(9.4 + i * .15) + j(6)); g.stroke(); } } }
+  for (const w of M.WALLS) { if (w.t == 'door' || w.t == 'open') continue; const q = w.ax == 'h' ? [X(w.a), Y(w.c), X(w.b), Y(w.c)] : [X(w.c), Y(w.a), X(w.c), Y(w.b)]; line(...q, w.t == 'arc' ? 1.6 : 3.4, w.t == 'arc' ? 'rgba(50,34,24,.5)' : '#32221a'); }
+  for (let i = 0; i < 9; i++) { const a = i * .7; line(X(0), Y(0), X(Math.sin(a) * 2.1), Y(Math.cos(a) * 2.1), 3, '#4a3322'); }
+  g.fillStyle = '#32221a'; g.textAlign = 'center'; for (const r of M.ROOMS) { const w = (r.r[2] - r.r[0]) * S, x = X((r.r[0] + r.r[2]) / 2), y = Y((r.r[1] + r.r[3]) / 2) + (r.id == 'patio' ? 74 : 5); if (r.gal || r.id == 'oscuro') continue; let s = 23; const t = r.n.replace('Dormitorio de los', 'Los').replace('Dormitorio de las', 'Las').replace(' de la Madre', '').replace('Cuarto de c', 'C').replace(' del árbol', ''); do { g.font = `${s}px "Playwrite ES",cursive`; s -= .5; } while (g.measureText(t).width > w - 12 && s > 11); g.save(); g.translate(x, y); g.rotate(j(.06)); g.fillText(t, 0, 0); g.restore(); } g.font = '15px "Playwrite ES",cursive'; g.fillStyle = '#7d2417'; g.fillText('la puerta', X(0), Y(19) + 26); return c;
+}
+export function drawPlan(cv, G) {
+  base ||= paint(); const g = cv.getContext('2d'); g.drawImage(base, 0, 0); const dot = (x, z, yaw, col, n) => { g.save(); g.translate(X(x), Y(z)); g.fillStyle = col; g.save(); g.rotate(-yaw); g.beginPath(); g.moveTo(0, -15); g.lineTo(8, 9); g.lineTo(-8, 9); g.closePath(); g.fill(); g.restore(); if (n) { g.font = '600 15px Archivo,sans-serif'; g.textAlign = 'center'; g.fillText(n, 0, 27); } g.restore(); };
+  if (G.S.ph == 1) { g.strokeStyle = '#b3412e'; g.lineWidth = 4; g.beginPath(); g.arc(X(M.PANEL.x), Y(M.PANEL.z), 15, 0, 7); g.stroke(); g.font = '15px "Playwrite ES",cursive'; g.fillStyle = '#7d2417'; g.textAlign = 'center'; g.fillText('cuadro', X(M.PANEL.x), Y(M.PANEL.z) + 40); }
+  for (const id in G.remote) { const r = G.remote[id]; dot(r.x, r.z, r.yaw, '#2f5d7c', r.name); } dot(G.p.x, G.p.z, G.p.yaw, '#b3412e', 'tú');
+}

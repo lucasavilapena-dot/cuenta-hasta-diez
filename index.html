@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<title>Cuenta hasta diez</title>
+<meta charset="utf-8">
+<meta name="description" content="Terror cooperativo en 3D para una a cuatro personas. En el orfanato de Santa Olvido alguien sigue jugando al escondite. Cuenta hasta diez y sale a buscaros.">
+<meta property="og:title" content="Cuenta hasta diez">
+<meta property="og:description" content="Terror cooperativo en 3D para una a cuatro personas. En el orfanato de Santa Olvido alguien sigue jugando al escondite. Cuenta hasta diez y sale a buscaros.">
+<meta property="og:image" content="https://lucasavilapena-dot.github.io/cuenta-hasta-diez/portada.jpg">
+<meta property="og:url" content="https://lucasavilapena-dot.github.io/cuenta-hasta-diez/">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..100,400..700&family=Playwrite+ES:wght@200..400&display=swap">
+<link rel="stylesheet" href="css/style.css">
+<script type="importmap">{ "imports": { "three": "./lib/three.module.min.js", "three/addons/": "./lib/jsm/" } }</script>
+</head>
+<body>
+<canvas id="c" aria-label="Escena del juego"></canvas>
+
+<div id="hud" hidden>
+  <p id="goal"></p>
+  <p id="place"></p>
+  <ul id="team"></ul>
+  <div id="cross"></div>
+  <div id="prompt"><b></b><span></span><i></i></div>
+  <div id="gear"><div id="bat"><i></i><i></i><i></i><i></i><i></i></div><div id="sta"><i></i></div></div>
+  <div id="lung"><span>Aguantas la respiración</span><div><i></i></div></div>
+  <div id="num"></div>
+  <div id="toast"></div>
+</div>
+<div id="subs" aria-live="polite"></div>
+<div id="tags"></div>
+
+<div id="touch" hidden>
+  <div id="stick"><i></i></div>
+  <button id="tE" type="button">Usar</button><button id="tF" type="button">Luz</button><button id="tC" type="button">Agachar</button><button id="tB" type="button">Aire</button><button id="tV" type="button">Avisar</button><button id="tM" type="button">Plano</button><button id="tP" type="button" aria-label="Pausa">II</button>
+</div>
+
+<section id="load" class="veil"><div class="cnt" aria-hidden="true"></div><p id="loadt">Cargando el edificio</p><p id="loade" hidden></p></section>
+
+<section id="warn" class="veil" hidden>
+  <div class="col">
+    <h2>Antes de entrar</h2>
+    <p>Este juego contiene sustos repentinos, gritos, luces que parpadean y violencia contra menores contada, no mostrada. No es para niños.</p>
+    <p>Juega a oscuras y con auriculares: el sonido te dice dónde está ella.</p>
+    <label class="chk"><input type="checkbox" id="lowf"> Reducir los destellos</label>
+    <button class="go" id="enter" type="button">Entrar</button>
+  </div>
+</section>
+
+<main id="menu" hidden>
+  <header><h1>Cuenta <br>hasta diez</h1></header>
+  <nav id="m0">
+    <button data-go="solo" type="button">Jugar en solitario</button>
+    <button data-go="create" type="button">Crear sala y sacar un código</button>
+    <button data-go="join" type="button">Tengo un código</button>
+    <button data-go="how" type="button">Cómo se juega</button>
+    <button data-go="set" type="button">Ajustes</button>
+    <button data-go="cred" type="button">Créditos</button>
+  </nav>
+  <form id="mjoin" class="pane" hidden><h2>Tengo un código</h2><p>Escribe las cuatro letras que le han salido a quien creó la sala y estaréis en el mismo equipo.</p><input id="code" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABCD" aria-label="Código de la sala"><p class="err" id="jerr"></p><div class="row"><button class="go" type="submit">Unirme al equipo</button><button type="button" data-go="back">Volver</button></div></form>
+  <div id="mhow" class="pane" hidden><h2>Cómo se juega</h2>
+    <p>Amparo cuenta hasta diez en el árbol del patio. Después os busca. Buscad vosotros antes que ella.</p>
+    <ol><li>Encontrad tres fusibles y llevadlos al cuadro de calderas.</li><li>Con luz, buscad los cuatro objetos de los niños. Si estáis cerca, ellos os lo dirán.</li><li>Dejadlos al pie del árbol y no os separéis.</li></ol>
+    <p>Correr, abrir puertas y hablar hace ruido. Si os atrapa, acabáis en el cuarto oscuro y otro tiene que sacaros. Si caéis todos, se acaba.</p>
+    <dl id="keys"><dt>W A S D</dt><dd>Moverse</dd><dt>Mayús</dt><dd>Correr</dd><dt>C</dt><dd>Agacharse</dd><dt>E</dt><dd>Usar, coger, esconderse</dd><dt>F</dt><dd>Linterna</dd><dt>Espacio</dt><dd>Aguantar la respiración al esconderse</dd><dt>1 a 5</dt><dd>Gritar un aviso</dd><dt>M</dt><dd>Plano del edificio</dd></dl>
+    <div class="row"><button type="button" data-go="back">Volver</button></div></div>
+  <div id="mset" class="pane" hidden><h2>Ajustes</h2>
+    <label>Calidad de imagen<select id="sq"><option value="baja">Baja</option><option value="media">Media</option><option value="alta">Alta</option></select></label>
+    <label>Sensibilidad<input id="ss" type="range" min=".3" max="2.5" step=".05"></label>
+    <label>Volumen<input id="sv" type="range" min="0" max="1" step=".02"></label>
+    <label>Brillo<input id="sb" type="range" min=".7" max="1.7" step=".05"></label>
+    <label class="chk"><input id="st" type="checkbox"> Subtítulos</label>
+    <label class="chk"><input id="sl" type="checkbox"> Reducir los destellos</label>
+    <label class="chk"><input id="sm" type="checkbox"> Amparo te oye por el micrófono</label>
+    <p class="small" id="mnote">El sonido no se graba ni se envía. Solo se mide si haces ruido.</p>
+    <div class="row"><button type="button" data-go="back">Volver</button></div></div>
+  <div id="mcred" class="pane" hidden><h2>Créditos</h2>
+    <p>Cuerpos, ropa y pelo a partir de MakeHuman (CC0). Animaciones de base de Mixamo, tomadas de los ejemplos de three.js. Motor gráfico three.js (MIT). Red alternativa PeerJS (MIT).</p>
+    <p>Voces sintéticas: Piper, con las voces davefx (CC0) y sharvard (CC BY 3.0), y Kokoro (Apache 2.0). Todos los efectos y la música están sintetizados para este juego, igual que las texturas del edificio.</p>
+    <p>Santa Olvido y sus habitantes son inventados.</p>
+    <div class="row"><button type="button" data-go="back">Volver</button></div></div>
+</main>
+
+<section id="lobby" hidden>
+  <div id="ltop"><p id="ltag"></p><div id="lcrow"><p id="lcode"></p><button id="lcopy" type="button">Copiar</button></div><p id="lhint"></p><ul id="lteam" aria-live="polite"></ul></div>
+  <div id="lside"><h2 id="cname"></h2><p id="cjob"></p><p id="cperk"></p></div>
+  <div id="lbot">
+    <div id="pick" role="group" aria-label="Personaje"></div>
+    <div id="lrow"><label>Tu nombre<input id="nick" maxlength="14" autocomplete="off" spellcheck="false"></label><label id="ldf">Dificultad<select id="df"><option value="0">Miedo</option><option value="1">Pesadilla</option></select></label><button class="go" id="ready" type="button">Empezar</button><button id="lleave" type="button">Salir</button></div>
+    <p id="lwait"></p>
+  </div>
+</section>
+
+<section id="intro" class="veil" hidden><p id="itxt"></p><button id="iskip" type="button">Saltar</button></section>
+<section id="note" hidden><article><h2></h2><p></p><button type="button">Cerrar</button></article></section>
+<section id="plan" hidden><canvas width="1000" height="1000"></canvas></section>
+<section id="callw" hidden></section>
+<section id="choice" hidden><p>Dilo.</p><button data-c="0" type="button">Por mí y por todos mis compañeros</button><button data-c="1" type="button">Por mí el primero</button><div><i></i></div></section>
+<section id="pause" class="veil" hidden><div class="col"><h2>Pausa</h2><p id="pnote"></p><button class="go" id="resume" type="button">Seguir</button><button id="pset" type="button">Ajustes</button><button id="quit" type="button">Abandonar la partida</button></div></section>
+<section id="end" class="veil" hidden><div class="col"><h2></h2><p id="etxt"></p><dl id="estat"></dl><button class="go" id="again" type="button">Volver a la sala</button><button id="tomenu" type="button">Menú</button></div></section>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
