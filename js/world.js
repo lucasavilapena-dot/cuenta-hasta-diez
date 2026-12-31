@@ -93,6 +93,8 @@ export async function buildWorld(progress = () => { }) {
       B.tint = [.92, .9, .84]; if (y0) bx('piedra', w.a - .04, w.b + .04, y0 - .05, y0 + .03, .05, .1, { b: .015 }); for (const u of [w.a - .1, w.b + .1]) bx('piedra', u - .12, u + .12, sp - .08, sp + .04, .04, .07, { b: .015 });
     }
   }
+  // pilares de esquina: los muros del patio acaban en su eje y por la galería quedaba una rendija abierta
+  for (const [x, z] of M.PILARES) { const g = M.PILAR; B.chunk = z < 0 ? M.RI.galN : M.RI.galS; B.tint = [.86, .83, .76]; B.box('piedra', x, 1.81, z, g, 3.64, g, { b: .03 }); B.tint = [.7, .67, .61]; B.box('piedra', x, .13, z, g + .1, .26, g + .1, { b: .025 }); B.box('piedra', x, 3.16, z, g + .07, .09, g + .07, { b: .02 }); B.box('piedra', x, 3.28, z, g + .15, .15, g + .15, { b: .03 }); } B.tint = [1, 1, 1];
   // fachada interior del patio: ventanas ciegas del piso alto y alero
   B.chunk = 0; const px = [-6, -3.6, -1.2, 1.2, 3.6, 6], pz = [-4, -1.4, 1.4, 4];
   const fac = (x, z, ry) => { B.at(x, 0, z, ry); B.tint = [.8, .78, .72]; B.box('piedra', 0, 4.62, .03, 1.16, .1, .14, { b: .02 }); B.tint = [1, 1, 1]; B.box('negro', 0, 5.5, -.02, .86, 1.6, .05, { flat: 1 }); B.tint = [.5, .5, .45]; for (const s of [-1, 1]) { B.at(s * .44, 0, .03, s * -(.1 + R() * .9)); B.box('madera', s * .21, 5.5, 0, .42, 1.6, .03); B.pop(); } B.tint = [1, 1, 1]; B.pop(); };
@@ -169,7 +171,7 @@ export async function buildWorld(progress = () => { }) {
     U.uT.value = t; W.sky.position.copy(cam.position); W.dust.material.uniforms.c.value.copy(cam.position); cam.getWorldDirection(W.dust.material.uniforms.d.value);
     let mv = 0; for (let i = 0; i < W.doors.length; i++) { const d = W.doors[i], o = S ? S.dr >> i & 1 : 0; if (d.a != o) { const k = d.v * dt; d.a = o > d.a ? Math.min(o, d.a + k) : Math.max(o, d.a - k); mv = 1; } } if (mv) W.setLeaf();
     // lámparas: encienden con los fusibles y nunca se quedan quietas
-    const on = S && S.ph >= 2 && S.ph < 4 ? 1 : 0; W.pow += (on - W.pow) * Math.min(1, dt * 1.6); if (flick > 0) flick -= dt; else if (Math.random() < dt * .16) flick = .15 + Math.random() * .7; const q = W.pow * (flick > 0 ? (Math.random() < .5 ? .25 : .8) : .92 + .08 * Math.sin(t * 7)); W.lampOn = q; U.uLamp.value.setRGB(2.0 * q, 1.16 * q, .54 * q); wmat('bombilla').color.setRGB(.010 + 3.2 * q, .009 + 2.0 * q, .007 + .9 * q);
+    if (W.off > 0) W.off -= dt; const on = S && S.ph >= 2 && S.ph < 4 && !(W.off > 0) ? 1 : 0; W.pow += (on - W.pow) * Math.min(1, dt * (W.off > 0 ? 14 : 1.6)); if (flick > 0) flick -= dt; else if (Math.random() < dt * .16) flick = .15 + Math.random() * .7; const q = W.pow * (flick > 0 ? (Math.random() < .5 ? .25 : .8) : .92 + .08 * Math.sin(t * 7)); W.lampOn = q; U.uLamp.value.setRGB(2.0 * q, 1.16 * q, .54 * q); wmat('bombilla').color.setRGB(.010 + 3.2 * q, .009 + 2.0 * q, .007 + .9 * q);
     const c = .85 + .1 * Math.sin(t * 9.1) + .06 * Math.sin(t * 17.3 + 1) + .05 * Math.sin(t * 31); U.uCand.value.setRGB(1 * c, .5 * c, .19 * c); wmat('fuego').color.setRGB(2.2 * c, .7 * c, .15 * c);
     if ((storm -= dt) < 0) { storm = 16 + Math.random() * 30; fl = 1; W.onStorm && W.onStorm(); } fl = Math.max(0, fl - dt * 1.7); const F = fl > 0 ? (low ? fl * .35 : fl * (Math.sin(fl * 34) > -.3 ? 1 : .25)) : 0; U.uFlash.value = F; wmat('cristal').color.setRGB(.36 + F * 2.4, .44 + F * 2.7, .48 + F * 3);
     W.swing.rotation.x = Math.sin(t * 1.15) * (.13 + .05 * Math.sin(t * .21)); W.shafts.visible = true;

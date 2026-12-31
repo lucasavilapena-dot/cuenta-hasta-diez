@@ -68,6 +68,7 @@ export function loadChar(id) { return cache[id] ||= model(id); }
 export async function attachHands(C) {
   const g = await loadChar('manos'); const o = {};
   for (const k of ['mano_l', 'mano_r']) { const m = g.scene.getObjectByName(k).clone(); m.material = mat('manitas_skin'); m.castShadow = true; m.frustumCulled = false; C.bones.Head.add(m); o[k] = m; }
+  const gz = new THREE.Mesh(new THREE.SphereGeometry(1, 16, 12), new THREE.MeshBasicMaterial({ color: 0x090203 })); gz.scale.set(.034, .085, .02); gz.position.set(0, -.035, .058); C.bones.Head.add(gz); // fondo de la garganta: sin él se veía la toca a través de la boca
   const base = { l: o.mano_l.position.clone(), r: o.mano_r.position.clone() };
   C.hands = v => { o.mano_l.rotation.set(0, v * 1.15, v * .25); o.mano_r.rotation.set(0, -v * 1.15, -v * .25); o.mano_l.position.set(base.l.x + v * .012, base.l.y - v * .01, base.l.z - v * .015); o.mano_r.position.set(base.r.x - v * .012, base.r.y - v * .01, base.r.z - v * .015); };
   C.hands(0); return C;

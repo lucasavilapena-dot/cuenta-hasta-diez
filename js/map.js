@@ -126,6 +126,8 @@ export const JAIL = [[-7, 11.8], [-5, 11.8], [-7, 10.6], [-5, 10.6]];
 // ---------- colisión, visión y navegación ----------
 export const SOLIDS = [];
 for (const w of WALLS) { if (w.t == 'door' || w.t == 'open') continue; const s = w.ax == 'h' ? [w.a - .0, w.c - T / 2, w.b + .0, w.c + T / 2] : [w.c - T / 2, w.a, w.c + T / 2, w.b]; SOLIDS.push({ x0: s[0], z0: s[1], x1: s[2], z1: s[3], see: w.t == 'arc' }); }
+export const PILARES = [[-8, -6], [8, -6], [-8, 6], [8, 6]], PILAR = .42; // esquinas del patio
+for (const [x, z] of PILARES) SOLIDS.push({ x0: x - PILAR / 2, z0: z - PILAR / 2, x1: x + PILAR / 2, z1: z + PILAR / 2, see: false });
 SOLIDS.push({ x0: EXIT.x - 1, x1: EXIT.x + 1, z0: 18.9, z1: 19.2 });
 for (const o of F) if (o.t != 'pizarra') SOLIDS.push({ x0: o.x - o.hx, z0: o.z - o.hz, x1: o.x + o.hx, z1: o.z + o.hz, see: !o.tall, furn: o.i });
 SOLIDS.push({ x0: -TREE.r, x1: TREE.r, z0: -TREE.r, z1: TREE.r, tree: 1 });
